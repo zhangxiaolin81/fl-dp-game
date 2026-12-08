@@ -135,7 +135,7 @@ U(\beta)=P(\beta)\,q(\beta).
 \end{equation}
 $P(\beta)$ decreases as $\beta$ grows (finite tolerance), while $q(\beta)$ increases and saturates; hence $U(\beta)$ is inverted-U shaped. (This reduced form is the per-client welfare under a common encouraged budget; Section~\ref{sec:fullgame} validates it against the full server objective $V(\alpha)$ of \eqref{eq:server}, which attains a unique equilibrium in the same regime with the equilibrium budget below $\delta^*$.)
 
-\subsection{Phase-transition threshold $\delta^*$}
+\subsection{Phase-transition threshold \texorpdfstring{$\delta^*$}{delta*}}
 \emph{Notation.} We use $\delta$ for the DP failure probability (as in $(\epsilon,\delta)$-DP and the target $\delta=10^{-5}$) and $\delta^*$ for the \emph{budget} threshold defined below; the two are unrelated quantities with different units. The superscript $*$ always denotes the optimal encouraged budget $\beta$, and we write $\hat\delta^*$ for its empirical estimate. The symbol $k$ denotes the noise-scale constant of the Gaussian instantiation (Sections~\ref{sec:exp_mnist}--\ref{sec:exp_cifar} and Table~\ref{tab:sens}) and the number of audit repetitions in Section~\ref{sec:verify}; the two uses are independent. Likewise, $\alpha$ is the server's reward rate in Sections~\ref{sec:game} and~\ref{sec:fullgame} and the Dirichlet concentration of the non-IID partitions in the experiments; the two uses do not overlap.
 
 The optimal budget threshold is given by the first-order condition:
