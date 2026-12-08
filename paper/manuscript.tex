@@ -8,6 +8,10 @@
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{hyperref}
+% Keep PDF bookmarks to section/subsection/subsubsection: sn-jnl defines
+% \paragraph as level 4 and \bmhead as level 5, which triggers hyperref
+% bookmark-level-jump warnings and clutters the outline.
+\hypersetup{bookmarksdepth=3}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{mathtools}
 
