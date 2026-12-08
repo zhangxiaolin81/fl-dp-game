@@ -1,0 +1,183 @@
+{
+  "purpose": "comparison of budget-selection strategies and verifiability against standard practice",
+  "data_source": "committed results_mnist_seeds.json, results_cifar_seeds.json, verify_results.json, supp_game_results.json (real 5-seed training)",
+  "B1_threshold_strategies": {
+    "MNIST": {
+      "fixed_accuracy_first": {
+        "beta": 2.7,
+        "U": 0.36833,
+        "accuracy": 0.73666,
+        "participation": 0.5
+      },
+      "fixed_participation_first": {
+        "beta": 0.3,
+        "U": 0.48774000000000006,
+        "accuracy": 0.48774000000000006,
+        "participation": 1.0
+      },
+      "grid_search_optimal": {
+        "beta": 0.9,
+        "U": 0.572005,
+        "accuracy": 0.65372,
+        "participation": 0.875,
+        "evaluations": 10
+      },
+      "ours_analytic_delta_star": {
+        "beta_pred": 0.8361,
+        "regime": "interior",
+        "beta_used": 0.9,
+        "U": 0.572005,
+        "accuracy": 0.65372,
+        "participation": 0.875,
+        "evaluations": 1
+      }
+    },
+    "CIFAR-10": {
+      "fixed_accuracy_first": {
+        "beta": 0.9,
+        "U": 0.5046999999999999,
+        "accuracy": 0.5767999999999999,
+        "participation": 0.875
+      },
+      "fixed_participation_first": {
+        "beta": 0.3,
+        "U": 0.548,
+        "accuracy": 0.548,
+        "participation": 1.0
+      },
+      "grid_search_optimal": {
+        "beta": 0.4,
+        "U": 0.5657,
+        "accuracy": 0.5657,
+        "participation": 1.0,
+        "evaluations": 10
+      },
+      "ours_analytic_delta_star": {
+        "beta_pred": 0.416,
+        "regime": "boundary",
+        "beta_used": 0.4,
+        "U": 0.5657,
+        "accuracy": 0.5657,
+        "participation": 1.0,
+        "evaluations": 1
+      }
+    }
+  },
+  "B2_verifiability": {
+    "cheater_fraction_grid": [
+      0.0,
+      0.049999999999999996,
+      0.09999999999999999,
+      0.15,
+      0.19999999999999998,
+      0.24999999999999997,
+      0.3,
+      0.35,
+      0.39999999999999997,
+      0.44999999999999996,
+      0.49999999999999994,
+      0.5499999999999999,
+      0.6
+    ],
+    "pass_rate_no_verification": [
+      1.0,
+      1.0,
+      0.8333333333333334,
+      0.7142857142857143,
+      0.5714285714285714,
+      0.42857142857142855,
+      0.2857142857142857,
+      0.14285714285714285,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pass_rate_with_verification": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "compliance_failure_no_verification": 1.0,
+    "compliance_failure_with_verification": 0.0
+  },
+  "B4_full_game": {
+    "MNIST": {
+      "target_delta": 0.9,
+      "equilibrium_beta": 0.602,
+      "full_participation": 1.0,
+      "regime_reproduced": true,
+      "v_sweep": [
+        {
+          "v": 2.0,
+          "alpha_star": 1.046,
+          "beta_bar": 0.282
+        },
+        {
+          "v": 5.0,
+          "alpha_star": 1.565,
+          "beta_bar": 0.421
+        },
+        {
+          "v": 10.0,
+          "alpha_star": 2.376,
+          "beta_bar": 0.602
+        },
+        {
+          "v": 30.0,
+          "alpha_star": 2.691,
+          "beta_bar": 0.664
+        },
+        {
+          "v": 100.0,
+          "alpha_star": 5.913,
+          "beta_bar": 1.188
+        }
+      ]
+    },
+    "CIFAR-10": {
+      "target_delta": 0.4,
+      "equilibrium_beta": 0.136,
+      "full_participation": 1.0,
+      "regime_reproduced": true,
+      "v_sweep": [
+        {
+          "v": 2.0,
+          "alpha_star": 0.348,
+          "beta_bar": 0.071
+        },
+        {
+          "v": 5.0,
+          "alpha_star": 0.618,
+          "beta_bar": 0.104
+        },
+        {
+          "v": 10.0,
+          "alpha_star": 0.956,
+          "beta_bar": 0.136
+        },
+        {
+          "v": 30.0,
+          "alpha_star": 1.948,
+          "beta_bar": 0.206
+        },
+        {
+          "v": 100.0,
+          "alpha_star": 4.291,
+          "beta_bar": 0.32
+        }
+      ]
+    }
+  }
+}

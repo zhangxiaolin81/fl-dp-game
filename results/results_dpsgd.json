@@ -1,0 +1,116 @@
+{
+  "setting": {
+    "dataset": "MNIST",
+    "clients": 8,
+    "dirichlet_alpha": 0.5,
+    "rounds": 20,
+    "local_epochs": 3,
+    "clip_norm_C": 1.0,
+    "subsampling_rate_q": 0.1,
+    "noise_map_k": 0.35,
+    "target_delta": 1e-05,
+    "seed": 42
+  },
+  "tolerances": [
+    2.3378,
+    3.1814,
+    2.8046,
+    1.0981,
+    1.3305,
+    3.108,
+    0.4163,
+    2.9458
+  ],
+  "rows": [
+    {
+      "beta": 0.3,
+      "noise_multiplier_z": 1.1667,
+      "accuracy": 0.1002,
+      "participation": 1.0,
+      "U": 0.1002,
+      "rho_zcdp": 0.073469,
+      "mu_gdp": 0.3833,
+      "eps_zcdp_1e-5": 1.913,
+      "eps_gdp_1e-5": 1.483,
+      "gdp_over_zcdp": 1.2896
+    },
+    {
+      "beta": 0.5,
+      "noise_multiplier_z": 0.7,
+      "accuracy": 0.148,
+      "participation": 0.875,
+      "U": 0.1295,
+      "rho_zcdp": 0.204082,
+      "mu_gdp": 0.6389,
+      "eps_zcdp_1e-5": 3.27,
+      "eps_gdp_1e-5": 2.624,
+      "gdp_over_zcdp": 1.246
+    },
+    {
+      "beta": 0.8,
+      "noise_multiplier_z": 0.4375,
+      "accuracy": 0.2093,
+      "participation": 0.875,
+      "U": 0.1831,
+      "rho_zcdp": 0.522449,
+      "mu_gdp": 1.0222,
+      "eps_zcdp_1e-5": 5.428,
+      "eps_gdp_1e-5": 4.49,
+      "gdp_over_zcdp": 1.2088
+    },
+    {
+      "beta": 1.1,
+      "noise_multiplier_z": 0.3182,
+      "accuracy": 0.3046,
+      "participation": 0.75,
+      "U": 0.2284,
+      "rho_zcdp": 0.987755,
+      "mu_gdp": 1.4055,
+      "eps_zcdp_1e-5": 7.732,
+      "eps_gdp_1e-5": 6.525,
+      "gdp_over_zcdp": 1.185
+    },
+    {
+      "beta": 1.5,
+      "noise_multiplier_z": 0.2333,
+      "accuracy": 0.3661,
+      "participation": 0.625,
+      "U": 0.2288,
+      "rho_zcdp": 1.836735,
+      "mu_gdp": 1.9166,
+      "eps_zcdp_1e-5": 11.034,
+      "eps_gdp_1e-5": 9.488,
+      "gdp_over_zcdp": 1.163
+    },
+    {
+      "beta": 2.0,
+      "noise_multiplier_z": 0.175,
+      "accuracy": 0.4355,
+      "participation": 0.625,
+      "U": 0.2722,
+      "rho_zcdp": 3.265306,
+      "mu_gdp": 2.5555,
+      "eps_zcdp_1e-5": 15.528,
+      "eps_gdp_1e-5": 13.579,
+      "gdp_over_zcdp": 1.1435
+    },
+    {
+      "beta": 3.0,
+      "noise_multiplier_z": 0.1167,
+      "accuracy": 0.4721,
+      "participation": 0.25,
+      "U": 0.118,
+      "rho_zcdp": 7.346939,
+      "mu_gdp": 3.8333,
+      "eps_zcdp_1e-5": 25.741,
+      "eps_gdp_1e-5": 23.026,
+      "gdp_over_zcdp": 1.1179
+    }
+  ],
+  "threshold": {
+    "beta_star_empirical": 2.0,
+    "U_star": 0.2722,
+    "regime": "interior"
+  },
+  "accounting_note": "rho = T*q^2/(2 z^2) by exact zCDP subsampling amplification; mu = sqrt(2 rho); (epsilon,delta) follows the GDP closed form."
+}

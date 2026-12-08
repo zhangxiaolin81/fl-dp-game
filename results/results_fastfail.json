@@ -1,0 +1,55 @@
+{
+  "phase_transition": {
+    "uniform": {
+      "delta_star": 1.1795,
+      "tolerance": "U[0.5,4.0]",
+      "gamma": 0.8,
+      "participation_at_delta_star": 0.8002
+    },
+    "lognormal": {
+      "delta_star": 0.6997,
+      "tolerance": "LogNormal(log1.2,0.6)",
+      "gamma": 0.8,
+      "participation_at_delta_star": 0.8112
+    }
+  },
+  "gdp_vs_rdp": {
+    "target_delta": 1e-05,
+    "rows": [
+      {
+        "sigma": 1.0,
+        "T": 10,
+        "eps_fDP": 17.8566,
+        "eps_RDP": 20.1743,
+        "ratio": 1.1298,
+        "delta_selfcheck": 9.999999999999692e-06
+      },
+      {
+        "sigma": 1.0,
+        "T": 50,
+        "eps_fDP": 54.3766,
+        "eps_RDP": 58.9307,
+        "ratio": 1.0838,
+        "delta_selfcheck": 9.999999999999869e-06
+      },
+      {
+        "sigma": 2.0,
+        "T": 30,
+        "eps_fDP": 14.8299,
+        "eps_RDP": 16.8913,
+        "ratio": 1.139,
+        "delta_selfcheck": 9.999999999999677e-06
+      },
+      {
+        "sigma": 0.5,
+        "T": 20,
+        "eps_fDP": 77.3301,
+        "eps_RDP": 82.9193,
+        "ratio": 1.0723,
+        "delta_selfcheck": 1.0000000000000147e-05
+      }
+    ],
+    "mean_ratio": 1.1062
+  },
+  "conversion_formula": "delta(eps)=Phi(mu/2-eps/mu)-exp(eps)*Phi(-mu/2-eps/mu)"
+}

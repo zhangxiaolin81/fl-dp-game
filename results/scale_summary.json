@@ -1,0 +1,161 @@
+{
+  "mnist": {
+    "rows": [
+      {
+        "clients": 8,
+        "beta_star": 0.5,
+        "U_star": 0.9139800000000001,
+        "U_star_std": 0.005754094194571382,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.625,
+        "n_seeds": 5,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 16,
+        "beta_star": 0.3,
+        "U_star": 0.908,
+        "U_star_std": 0.0111,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.9375,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 32,
+        "beta_star": 0.3,
+        "U_star": 0.9117,
+        "U_star_std": 0.0076,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.9375,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 64,
+        "beta_star": 0.3,
+        "U_star": 0.9133,
+        "U_star_std": 0.0094,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.9688,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      }
+    ],
+    "verdict": "stable within one grid step (spread 0.2, step 0.2); all peaks sit on the participation-saturation edge (full participation at beta*, cliff immediately above)"
+  },
+  "emnist": {
+    "rows": [
+      {
+        "clients": 8,
+        "beta_star": 0.5,
+        "U_star": 0.47398000000000007,
+        "U_star_std": 0.008962678171171837,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.875,
+        "n_seeds": 5,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 16,
+        "beta_star": 0.5,
+        "U_star": 0.4915,
+        "U_star_std": 0.002,
+        "regime": "saturation-boundary",
+        "regime_label_script": "interior",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.875,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 32,
+        "beta_star": 0.3,
+        "U_star": 0.4855,
+        "U_star_std": 0.0012,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.9688,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 64,
+        "beta_star": 0.5,
+        "U_star": 0.4931,
+        "U_star_std": 0.0018,
+        "regime": "saturation-boundary",
+        "regime_label_script": "interior",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.8594,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      }
+    ],
+    "verdict": "stable within one grid step (spread 0.2, step 0.2); all peaks sit on the participation-saturation edge (full participation at beta*, cliff immediately above)"
+  },
+  "cifar10": {
+    "rows": [
+      {
+        "clients": 8,
+        "beta_star": 0.5,
+        "U_star": 0.39841999999999994,
+        "U_star_std": 0.016081094490114793,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.875,
+        "n_seeds": 5,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 16,
+        "beta_star": 0.3,
+        "U_star": 0.4238,
+        "U_star_std": 0.0115,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.9375,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 32,
+        "beta_star": 0.5,
+        "U_star": 0.4312,
+        "U_star_std": 0.0101,
+        "regime": "saturation-boundary",
+        "regime_label_script": "interior",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.8125,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      },
+      {
+        "clients": 64,
+        "beta_star": 0.3,
+        "U_star": 0.4314,
+        "U_star_std": 0.0107,
+        "regime": "saturation-boundary",
+        "regime_label_script": "boundary",
+        "participation_at_beta_star": 1.0,
+        "participation_next_beta": 0.9688,
+        "n_seeds": 3,
+        "grid_step": 0.2
+      }
+    ],
+    "verdict": "stable within one grid step (spread 0.2, step 0.2); all peaks sit on the participation-saturation edge (full participation at beta*, cliff immediately above)"
+  }
+}

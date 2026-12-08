@@ -1,0 +1,23 @@
+{
+  "source": "least-squares fit of acc(beta) ~= A*beta/(beta+gamma) on the single-run sweep grids of results_mnist.json / results_cifar.json (A fixed at the non-DP accuracy); a = min_i tau_i from the fixed population (default_rng(7), U[0.4,3.5], 8 clients); delta*_pred from the closed form eq.(8)",
+  "datasets": {
+    "MNIST": {
+      "A_nonDP": 0.8985,
+      "gamma_hat": 0.3824,
+      "a_min_tau": 0.4163,
+      "b": 3.5,
+      "delta_star_pred": 0.8361,
+      "delta_star_emp": 0.9,
+      "regime": "interior"
+    },
+    "CIFAR-10": {
+      "A_nonDP": 0.5851,
+      "gamma_hat": 0.0257,
+      "a_min_tau": 0.4163,
+      "b": 3.5,
+      "delta_star_pred": 0.4163,
+      "delta_star_emp": 0.4,
+      "regime": "boundary"
+    }
+  }
+}

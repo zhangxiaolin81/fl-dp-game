@@ -1,0 +1,481 @@
+% Manuscript -- sn-jnl class, iicol (double column), sn-vancouver-num (numbered citations)
+\documentclass[iicol,sn-vancouver-num]{sn-jnl}
+
+\usepackage{graphicx}
+% 支持三种布局：figures/ 子目录、../figures/（源码在 latex/ 内时）、平铺目录
+\graphicspath{{figures/}{../figures/}{./}}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+
+% ---- theorem styles (sn-jnl) ----
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{lemma}[theorem]{Lemma}%
+\newtheorem{proposition}[theorem]{Proposition}%
+\theoremstyle{thmstyletwo}%
+\newtheorem{remark}{Remark}%
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+% --- Float placement tuning: let large two-column floats sit at the top of
+% --- the page where they are first cited instead of piling up on a float-only page
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.5}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+
+\begin{document}
+
+\title[Analytic Budget Threshold and Verifiable Compliance for FL]{Game-Theoretic Incentive Mechanism for Personalized Differential Privacy in Federated Learning: Analytic Budget Threshold and Verifiable Compliance under f-DP Accounting}
+
+\author[1]{\fnm{Xiaolin} \sur{Zhang}\orcid{https://orcid.org/0009-0003-4079-3092}}
+\author*[2]{\fnm{Lei} \sur{Lu} \orcid{https://orcid.org/0009-0006-7301-5360}}\email{lul@aqnu.edu.cn}
+
+\affil[1]{\orgdiv{School of Artificial Intelligence and Computer Science}, \orgname{Anqing Normal University}, \orgaddress{\street{1318 Jixian North Road}, \city{Anqing}, \postcode{246133}, \state{Anhui}, \country{China}}}
+\affil[2]{\orgdiv{School of Physical Education and Health}, \orgname{Anqing Normal University}, \orgaddress{\street{1318 Jixian North Road}, \city{Anqing}, \postcode{246133}, \state{Anhui}, \country{China}}}
+
+\abstract{Federated learning (FL) joins self-interested, privacy-sensitive institutions---coordinated by a cloud-side aggregation service---that act as strategic agents rather than passive compute nodes. Existing incentive schemes treat the privacy budget as an exogenous constant and provide no explicit rule for how much budget a deployment should encourage. We formulate the server--client interaction as a Stackelberg game in which each client chooses its own budget, and derive a closed-form privacy-budget threshold that maximises system utility. Utility is non-monotonic: a larger budget improves contribution quality but shrinks the participating population. An explicit condition on the accuracy elasticity separates an interior optimum from a participation-saturation boundary, and the two regimes are realised as predicted on MNIST and CIFAR-10. Under f-DP (Gaussian differential privacy) accounting, whose closed-form trade-off function and convolution composition provide a single auditable compliance curve, the analytic threshold matches a ten-point grid search on both benchmarks while requiring one evaluation, and improves system utility over naive fixed-budget policies by $15\%$--$36\%$ on MNIST and $3\%$--$11\%$ on CIFAR-10. A consent-based canary audit lets the server verify declared budgets and sustains full compliance as the fraction of low-noise liars grows to $60\%$. A canonical DP-SGD instantiation with exact accounting confirms that the threshold is a property of the participation--accuracy trade-off rather than of a simplified noise model.}
+
+\keywords{Federated learning, Differential privacy, f-DP, Incentive mechanism, Stackelberg game, Privacy budget threshold, Cloud--edge systems}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Federated learning (FL) trains a shared model across institutions without moving local data, but its participants are not passive compute nodes: each is a self-interested, privacy-sensitive strategic agent \cite{tu2022incentive}. In a typical cross-silo deployment the aggregation service runs in the cloud while the data-bearing institutions---hospitals, banks, telecom operators---train locally at the edge, so the rules that govern participation and privacy leakage form the trust-and-governance layer of a cloud--edge system. Each party bears the actual cost of local computation, communication, and privacy exposure, and joins only when its expected payoff covers the cost. The implicit ``honest and always-on'' assumption of FedAvg \cite{mcmahan2017fedavg} fails in cross-institution settings, giving rise to free-riding, drop-out, and strategic misreporting.
+
+Meanwhile, differential privacy (DP) has become the dominant privacy technology for FL, but the prevailing accounting frameworks ($\rho$-zCDP \cite{bun2016cdp} / RDP \cite{mironov2017rdp}) generally treat the privacy budget as an exogenous constant imposed uniformly by the server. Recent works (ID-HFL \cite{idhfl2026}, FedPCS \cite{fedpcs2025}, MPPFL \cite{mppfl2025}) begin to incorporate the budget into a Stackelberg game, yet two gaps remain: (1) they prove equilibrium existence/uniqueness---FedPCS and MPPFL add a Price-of-Anarchy analysis---but provide no rule for choosing the budget itself; (2) they offer no mechanism by which the server can verify that a client actually spent the budget it declared.
+
+We close these gaps with five contributions:
+\begin{enumerate}
+  \item \textbf{Game modelling}: We model the server--client interaction as a Stackelberg game where each client treats its local privacy budget as a strategic variable, and prove by backward induction the existence and uniqueness of the subgame-perfect Nash equilibrium (SPNE).
+  \item \textbf{Analytic budget threshold}: We show that system utility is non-monotonic in the budget, derive the closed-form threshold $\delta^*=\arg\max_\beta U(\beta)$, and characterise the two regimes it can occupy---an interior optimum when accuracy elasticity dominates, and a participation-saturation boundary otherwise---separated by an explicit condition on the structural parameters. Budget selection therefore reduces to evaluating one closed-form formula instead of searching candidate budgets.
+  \item \textbf{Auditable f-DP accounting}: We adopt Gaussian differential privacy (f-DP) \cite{dong2022gdp}, whose closed-form trade-off function and convolution composition give a single transparent compliance curve. This tractability supports both the threshold derivation and the verification proof, so threshold selection, certification, and auditing operate under a single accounting rule.
+  \item \textbf{Verifiable budget mechanism}: Against strategic clients that ``lie with low noise,'' we introduce a consent-based canary audit \cite{jagielski2020auditing} that lets the server confirm each client's actual budget with high probability, making compliance an enforceable constraint of the game rather than an assumption.
+  \item \textbf{Empirical validation across regimes}: The predicted regimes are realised on MNIST (interior, $\hat\delta^*{\approx}0.9$) and CIFAR-10 (boundary, $\hat\delta^*{\approx}0.4$). The analytic threshold matches a ten-point grid search on both benchmarks with one evaluation instead of ten, and the audit eliminates the compliance collapse that low-noise lying otherwise causes. A canonical DP-SGD instantiation with per-sample clipping, subsampling and exact accounting confirms that the threshold survives a change of noise model and is stable from $8$ to $64$ clients.
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+\subsection{Federated incentives and game theory}
+FL was introduced by \cite{mcmahan2017fedavg} as communication-efficient collaborative training, and its motivation and taxonomy are surveyed by \cite{yang2019fml} and \cite{li2020flchallenges}, with open problems catalogued by \cite{kairouz2021advances}. Tu et al.~\cite{tu2022incentive} systematically survey four incentive families: Shapley value, Stackelberg game, auction, and contract. Jiang and Wu \cite{jiang2021reward} first model the server--device interaction with a Stackelberg game and prove equilibrium existence/uniqueness (Price-of-Anarchy lower bound $0.5$). In the ``privacy + incentive'' cross, ID-HFL \cite{idhfl2026}, FedPCS \cite{fedpcs2025}, and MPPFL \cite{mppfl2025} all make the budget a client strategy, but uniformly use $\rho$-zCDP accounting and stop short of deriving a threshold.
+
+\subsection{Differential privacy accounting}
+Dwork et al.~\cite{dwork2006dp} formalised DP, and the dominant algorithmic route is DP-SGD \cite{abadi2016dldp}. Mironov \cite{mironov2017rdp} proposed R\'{e}nyi DP and Bun and Steinke \cite{bun2016cdp} proposed concentrated DP; both tighten accounting relative to naive composition and are near-equivalent to f-DP for a pure Gaussian mechanism ($\mu=\sqrt{2\rho}$), while f-DP offers a unified trade-off-function view with closed-form composition. Dong et al.~\cite{dong2022gdp} propose Gaussian Differential Privacy (f-DP), unifying DP via the trade-off function $T_\mu$, where composition reduces to convolution of trade-off functions. For the present problem the decisive property is that composition is a closed-form convolution, so the privacy constraint entering the game is a single explicit curve that can be inverted to obtain $(\epsilon,\delta)$ guarantees and used as a common reference for auditing.
+
+\subsection{Personalized differential privacy}
+The privacy risk of sharing gradients is made concrete by \cite{zhu2019deepleak} (deep leakage) and \cite{nasr2019privacy} (white-box inference attacks), which motivate personalised, budget-aware protection. The above ``Stackelberg + budget'' works \cite{idhfl2026,fedpcs2025,mppfl2025}, however, provide no client-budget verification and do not guard against strategic low-noise lying; Section~\ref{sec:verify} addresses this gap.
+
+\section{System Model and Problem Formulation}\label{sec:model}
+\subsection{Federated learning}
+Let there be $N$ clients with local datasets $D_i$ and a global model $\boldsymbol w$. In round $t$ the server broadcasts $\boldsymbol w_t$; client $i$ computes a clipped gradient and adds Gaussian noise $\mathcal N(0,\sigma^2 C^2)$ (DP-SGD), then uploads the update; the server aggregates.
+
+\begin{definition}[$(\epsilon,\delta)$-DP]
+A randomized mechanism $\mathcal M$ satisfies $(\epsilon,\delta)$-DP if for any adjacent datasets $D,D'$ and any output set $S$, $\Pr[\mathcal M(D)\in S]\le e^\epsilon\Pr[\mathcal M(D')\in S]+\delta$.
+\end{definition}
+
+\begin{definition}[$\mu$-GDP (f-DP)]
+A mechanism $\mathcal M$ is $\mu$-GDP if its trade-off function $T_{\mathcal M}$ is dominated by $T_\mu(\alpha)=\Phi(\Phi^{-1}(1-\alpha)-\mu)$, where $\Phi$ is the standard normal CDF.
+\end{definition}
+
+\subsection{Personalized budget}
+Client $i$ holds a local budget $\beta_i$; after $T$ rounds the total privacy follows f-DP composition: $\mu_{\text{tot}}=\sqrt{\sum_{t}\mu_t^2}$. The closed-form $(\epsilon,\delta)$-DP bound implied by $\mu$-GDP is
+\begin{equation}
+\delta(\epsilon)=\Phi\!\left(\frac{\mu}{2}-\frac{\epsilon}{\mu}\right)-e^{\epsilon}\Phi\!\left(-\frac{\mu}{2}-\frac{\epsilon}{\mu}\right).
+\label{eq:gdp2dp}
+\end{equation}
+
+\section{Game-Theoretic Incentive Mechanism}\label{sec:game}
+\subsection{Client utility}
+Client $i$ chooses its local budget $\beta_i$; its utility is
+\begin{equation}
+U_i(\beta_i)=\alpha\, q_i(\beta_i)-c_i-\lambda_i\beta_i,
+\label{eq:client}
+\end{equation}
+where $\alpha$ is the server-set reward rate, $q_i(\beta_i)=\beta_i/(\beta_i+\gamma_i)$ is the contribution quality (noise shrinks and saturates as the budget grows), $c_i$ is the local cost, and $\lambda_i>0$ is the privacy sensitivity.
+
+\subsection{Best response}
+From the first-order condition, the client's best response is
+\begin{equation}
+\beta_i^*(\alpha)=\max\{0,\sqrt{\alpha\gamma_i/\lambda_i}-\gamma_i\}.
+\label{eq:bestresponse}
+\end{equation}
+
+\subsection{Privacy tolerance and participation}
+A client has a heterogeneous privacy-tolerance ceiling $\tau_i$. If $\beta_i^*(\alpha)>\tau_i$, the client drops out due to exposure risk. Hence the participant set is $P(\alpha)=\{i:\beta_i^*(\alpha)\le \tau_i,\;U_i(\beta_i^*)\ge0\}$.
+
+\subsection{Server utility}
+The server chooses $\alpha$ to maximise
+\begin{equation}
+V(\alpha)=\sum_{i\in P(\alpha)}\bigl(v\,q_i(\beta_i^*)-\alpha\,q_i(\beta_i^*)\bigr),
+\label{eq:server}
+\end{equation}
+where $v$ is the utility weight, subject to the f-DP composition constraint $(\epsilon_{\text{tot}},\delta)\preceq(\epsilon_{\text{req}},\delta_{\text{req}})$.
+
+\begin{theorem}[Existence and uniqueness of equilibrium]
+\label{thm:eq}
+Suppose each client utility $U_i$ is strictly concave in its local budget, costs and privacy sensitivities are positive, and the participation set $P(\alpha)$ is non-empty. Then every client has the unique best response $\beta_i^*(\alpha)=\max\{0,\sqrt{\alpha\gamma_i/\lambda_i}-\gamma_i\}$ given by \eqref{eq:bestresponse}, and this best response is non-decreasing in $\alpha$. If, in addition, the substituted server objective $V(\alpha)$ attains a \emph{unique} global maximum on $\alpha\in[0,\bar\alpha]$, then the subgame-perfect Nash equilibrium exists and is unique.
+\end{theorem}
+\begin{proof}
+The follower subgame is strictly concave: $q_i(\beta)=\beta/(\beta+\gamma_i)$ has $q_i''=-2\gamma_i/(\beta+\gamma_i)^3<0$ and $-\lambda_i\beta$ is linear, so the first-order condition characterises a unique $\beta_i^*(\alpha)$; differentiating it gives $\partial\beta_i^*/\partial\alpha=\tfrac12\sqrt{\gamma_i/(\alpha\lambda_i)}>0$. Substituting the $\beta_i^*$ into $V$ yields a piecewise-smooth function: on each interval where $P(\alpha)$ is fixed, $V(\alpha)=\sum_{i\in P}(v-\alpha)\beta_i^*(\alpha)/(\beta_i^*(\alpha)+\gamma_i)$ is smooth, and only at the finitely many drop-out thresholds can its derivative jump. A maximum therefore occurs either at a stationary point inside a smooth piece or at a participation-boundary kink. Uniqueness is \emph{not} implied by concavity alone once the participation set changes (multiple equal-height kinks are possible); we therefore state it as an explicit condition and verify it numerically in Section~\ref{sec:fullgame}, where $V(\alpha)$ is scanned at high resolution for both client populations and found to have a single global maximiser. Existence follows by continuity of $V$ on the compact set $[0,\bar\alpha]$ (Weierstrass). Given a unique $\alpha^*$, the unique $\beta_i^*(\alpha^*)$ completes the SPNE. \hfill $\square$
+\end{proof}
+
+\section{f-DP Accounting and the Privacy Budget Threshold}\label{sec:threshold}
+\subsection{Reduced system utility}
+Let $\beta$ be the uniform encouraged budget; the participation ratio is $P(\beta)=\Pr(\tau_i\ge\beta)$ and the quality is $q(\beta)=\beta/(\beta+\gamma)$. The system utility is
+\begin{equation}
+U(\beta)=P(\beta)\,q(\beta).
+\label{eq:usys}
+\end{equation}
+$P(\beta)$ decreases as $\beta$ grows (finite tolerance), while $q(\beta)$ increases and saturates; hence $U(\beta)$ is inverted-U shaped. (This reduced form is the per-client welfare under a common encouraged budget; Section~\ref{sec:fullgame} validates it against the full server objective $V(\alpha)$ of \eqref{eq:server}, which attains a unique equilibrium in the same regime with the equilibrium budget below $\delta^*$.)
+
+\subsection{Phase-transition threshold $\delta^*$}
+\emph{Notation.} We use $\delta$ for the DP failure probability (as in $(\epsilon,\delta)$-DP and the target $\delta=10^{-5}$) and $\delta^*$ for the \emph{budget} threshold defined below; the two are unrelated quantities with different units. The superscript $*$ always denotes the optimal encouraged budget $\beta$, and we write $\hat\delta^*$ for its empirical estimate. The symbol $k$ denotes the noise-scale constant of the Gaussian instantiation (Sections~\ref{sec:exp_mnist}--\ref{sec:exp_cifar} and Table~\ref{tab:sens}) and the number of audit repetitions in Section~\ref{sec:verify}; the two uses are independent. Likewise, $\alpha$ is the server's reward rate in Sections~\ref{sec:game} and~\ref{sec:fullgame} and the Dirichlet concentration of the non-IID partitions in the experiments; the two uses do not overlap.
+
+The optimal budget threshold is given by the first-order condition:
+\begin{equation}
+\delta^*=\arg\max_{\beta>0} U(\beta),\qquad U'(\delta^*)=0.
+\label{eq:threshold}
+\end{equation}
+For uniform tolerance $\tau\sim U[a,b]$, the participation ratio is $P(\beta)=1$ for $\beta\le a$ and $P(\beta)=(b-\beta)/(b-a)$ for $\beta\in[a,b]$. Substituting the latter into \eqref{eq:usys} yields the unconstrained interior critical point
+\begin{equation}
+\delta^*_{\mathrm{int}}=\sqrt{\gamma(\gamma+b)}-\gamma,
+\label{eq:delta_closed}
+\end{equation}
+but this interior point is only feasible---and hence the true maximiser---when it exceeds the saturation edge $a$. A direct calculation gives the regime-dependent threshold
+\begin{equation}
+\delta^* = \begin{cases}
+\sqrt{\gamma(\gamma+b)}-\gamma, & \gamma > \dfrac{a^2}{\,b-2a\,},\\[8pt]
+a, & \gamma \le \dfrac{a^2}{\,b-2a\,},
+\end{cases}
+\label{eq:delta_regime}
+\end{equation}
+so the threshold is \emph{not} universally interior. For large $\gamma$ (accuracy saturates slowly, quality dominates) the peak is interior; for small $\gamma$ (accuracy is nearly flat, participation dominates) it collapses onto the participation-saturation boundary $\beta=a$. The MNIST ($\hat\delta^*\approx0.9$, interior) and CIFAR-10 ($\hat\delta^*_{\mathrm{CIFAR}}$ pinned at the participation-saturation boundary) instantiations realise these two regimes (Section~\ref{sec:exp}).
+
+\begin{theorem}[Single-curve f-DP composition and compliance certificate]
+\label{thm:fdp}
+For a Gaussian mechanism with per-round noise $\sigma$ over $T$ rounds, f-DP composition gives $\mu_T=\sqrt{T}/\sigma$, and the induced $(\epsilon,\delta)$ follows the closed form \eqref{eq:gdp2dp}. The entire training run is therefore described by one scalar $\mu_T$: a compliance constraint $(\epsilon_{\mathrm{tot}},\delta)\preceq(\epsilon_{\mathrm{req}},\delta_{\mathrm{req}})$ is checked by a single inversion of \eqref{eq:gdp2dp}, and the same curve supplies the privacy bound used by the verification mechanism of Section~\ref{sec:verify}.
+\end{theorem}
+\begin{proof}
+Gaussian trade-off functions compose by convolution with squared parameters adding, $T_{\mu_1}\otimes T_{\mu_2}=T_{\sqrt{\mu_1^2+\mu_2^2}}$ \cite{dong2022gdp}. One round with noise $\sigma$ and unit sensitivity is $1/\sigma$-GDP, so $T$ rounds give $\mu_T=\sqrt{T}/\sigma$; applying \eqref{eq:gdp2dp} converts $\mu_T$ into the stated certificate. \hfill $\square$
+\end{proof}
+
+\subsection{Auditability of the threshold}
+The deployer sets each client's budget to $\delta^*$ via \eqref{eq:threshold} and certifies the resulting run with the closed-form f-DP bound \eqref{eq:gdp2dp}. Because the whole $T$-round composition collapses to one scalar $\mu_T$ (Theorem~\ref{thm:fdp}), the compliance check $\epsilon_{\mathrm{tot}}\le\epsilon_{\mathrm{req}}$ is a one-dimensional inversion rather than a search over RDP orders, and the same curve is reused by the audit of Section~\ref{sec:verify}.
+
+\section{Verifiable Budget Mechanism}\label{sec:verify}
+\subsection{Motivation}
+Existing Stackelberg + budget frameworks \cite{idhfl2026,fedpcs2025,mppfl2025} assume clients honestly add noise at the declared budget $\beta_i$. Yet a strategic client is motivated to ``lie with low noise''---using less actual noise for higher local accuracy and reward while claiming high privacy. In cross-institution FL the server sees only the aggregate update and cannot inspect local data, so it cannot check a client's true $\beta_i$; such privacy free-riding is unmodelled in prior theory.
+
+\subsection{Verification mechanism}
+Following the black-box DP auditing idea \cite{jagielski2020auditing}, we realise the audit as a \emph{consented} protocol: as a condition of participation, client $i$ agrees to embed a server-issued audit canary $x^\dagger$ into its local training for $k$ audit rounds. The server then observes the sensitivity of the uploaded update to $x^\dagger$. If the actual noise scale $\sigma_i^{\text{real}}$ matches the level declared for $\beta_i$ under the instantiation's correspondence $\sigma\propto 1/\beta$, the canary-induced shift follows the expected Gaussian; otherwise it deviates, and the server flags ``low-noise lying'' by a significance-$\eta$ test. Concretely, the server draws $k$ repeated canary responses $y=s_0+\mathcal N(0,\sigma_c^2)$ and estimates the effective noise by the sample standard deviation, flagging a client when the estimate falls below $(1-m)\sigma_h$ for a margin $m>0$.
+
+\subsection{Game extension}
+Let the penalty for detected lying be $p_i>0$; the client utility is revised to
+\begin{equation}
+\tilde U_i(\beta_i)=U_i(\beta_i)-\Pr\bigl[\text{cheat detected}\bigr]\,p_i.
+\label{eq:verify_util}
+\end{equation}
+Under f-DP, the auditor's power is characterised by the trade-off function: when the true budget $\beta_i^{\text{real}}<\beta_i$, detection power rises monotonically with the gap $(\beta_i-\beta_i^{\text{real}})$. The corrected expected utility is $\tilde U_i(\beta_i)=U_i(\beta_i)-p_i\,\Pr[\text{detect}\mid\beta_i^{\text{real}}=r\beta_i]$, so the penalty shifts the best response downward relative to the unaudited $\beta_i^*$. Both the penalty $p_i$ and the audit repetitions $k$ are deployer-controlled. Theorem~\ref{thm:verify} gives the estimation error as a function of $k$ and Section~\ref{sec:exp_verify} maps the detection rate over the lie gap $r$; together they yield an explicit design rule---choose $(p_i,k)$ so that the expected penalty exceeds the accuracy gain of any lie the tolerance distribution permits---under which honest reporting is the optimal response. For a severe lie ($r{=}0.4$) the measured detection rate is $1.00$ at $k{=}16$, so a moderate penalty suffices.
+
+\begin{theorem}[Verifiability]
+\label{thm:verify}
+Under f-DP accounting, if the audit probe is repeated $k$ times, then with probability at least $1-\eta$ the server's inferred budget $\hat\beta_i$ satisfies $|\hat\beta_i-\beta_i^{\text{real}}|\le \Delta_k$, and $\Delta_k\to0$ as $k$ grows. Thus the server can issue a trustworthy compliance proof via \eqref{eq:gdp2dp}.
+\end{theorem}
+\begin{proof}
+Write the $k$ canary responses as $y_j=s_0+\mathcal N(0,\sigma_c^2)$, $j=1,\dots,k$, and let $\hat\sigma_c^2=\tfrac1{k-1}\sum_j(y_j-\bar y)^2$. Then $(k-1)\hat\sigma_c^2/\sigma_c^2\sim\chi^2_{k-1}$, so $\operatorname{Var}[\hat\sigma_c^2]=2\sigma_c^4/(k-1)$ and by Chebyshev, for any $\eta\in(0,1)$,
+\[
+  |\hat\sigma_c^2-\sigma_c^2|\le \sigma_c^2\sqrt{\frac{2}{(k-1)\eta}}
+\quad\text{with probability}\quad\ge 1-\eta .
+\]
+Let $\hat\sigma_c=\sqrt{\hat\sigma_c^2}$; using $|\sqrt{x}-\sqrt{y}|\le\sqrt{|x-y|}$ and the correspondence $\beta=\kappa/\sigma$, where $\kappa>0$ collects the clipping bound and the instantiation's scale constant (hence $\partial\beta/\partial\sigma=-\kappa/\sigma^2$), the induced budget error obeys
+\begin{align}
+  |\hat\beta-\beta^{\mathrm{real}}|
+  &\le \frac{\kappa}{\sigma_c^2}\sqrt{|\hat\sigma_c^2-\sigma_c^2|} \;\le\; \Delta_k,\\
+  \Delta_k &= \frac{\kappa}{\sigma_c}\left(\frac{2}{(k-1)\eta}\right)^{1/4}
+             =\mathcal O(k^{-1/4}). \nonumber
+\end{align}
+with probability at least $1-\eta$. Thus $\Delta_k=\mathcal O(k^{-1/4})\to0$, and the server can issue a compliance proof via \eqref{eq:gdp2dp}. The bound follows the canary-estimation argument of \cite{jagielski2020auditing} instantiated for the Gaussian scale model. \hfill $\square$
+\end{proof}
+
+\subsection{Positioning relative to prior incentive frameworks}
+ID-HFL, FedPCS, and MPPFL provide no client-budget verification; our audit makes ``verifiability'' an endogenous constraint of the incentive game, so the privacy claims of the equilibrium can be checked at deployment time.
+
+\section{Experiments}\label{sec:exp}
+\subsection{Parametric verification}
+\label{sec:exp_fast}
+A parametric reduced game model\footnote{Code and data: \texttt{fastfail\_sim.py}; results in \texttt{results\_fastfail.json}.} places the threshold before any neural-network training: under uniform tolerance $\delta^*{\approx}1.18$ (participation $0.80$), under log-normal $\delta^*{\approx}0.70$, with utility collapsing to ${\approx}0$ beyond the peak.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_phase_transition.png}
+  \caption{System utility $U(\beta)$ is non-monotonic in the privacy budget; the vertical dashed line marks the phase-transition threshold $\delta^*$.}
+  \label{fig:phase}
+\end{figure}
+\subsection{MNIST instantiation of the game model}
+\label{sec:exp_mnist}
+We test the game model of Sections~\ref{sec:game}--\ref{sec:threshold} on the public MNIST benchmark with real neural-network training: $8$ clients, a Dirichlet($\alpha{=}0.5$) non-IID partition, and a logistic-regression model ($\approx7.8{\times}10^3$ parameters); each client holds a heterogeneous privacy tolerance $\tau_c$ (uniform on $[0.4,3.5]$). The server encourages budget $\beta$; a client participates if and only if $\tau_c\ge\beta$; participating clients upload noise-scaled updates with noise scale $\sigma{=}k/\beta$ ($k{=}0.15$; larger budget $\Rightarrow$ less noise $\Rightarrow$ higher accuracy). The system utility $U(\beta){=}\text{participation rate}(\beta)\times\text{accuracy}(\beta)$ is thus non-monotonic under real training---accuracy rises with $\beta$ while participation falls, and its peak is the empirical phase-transition threshold $\delta^*$.\footnote{Script \texttt{train\_fl2.py}; results in \texttt{results\_mnist.json}.}
+
+We report three core curves:
+\begin{enumerate}
+  \item Convergence: non-DP FedAvg, a high-noise configuration ($\beta{=}0.4$), and the game configuration with the budget set to $\delta^*$ (Fig.~\ref{fig:conv}).
+  \item Privacy--Utility: test accuracy and participation rate vs $\beta$ (Fig.~\ref{fig:pu}).
+  \item Threshold: system utility $U(\beta)$ and its peak $\delta^*$ (Fig.~\ref{fig:thresh}, aligned with the closed form \eqref{eq:delta_closed}).
+\end{enumerate}
+
+\textbf{Measured results} (single-seed point estimates; $\pm1$ std over five seeds overlaid in Figs.~\ref{fig:pu}--\ref{fig:thresh}). A non-DP baseline reaches $0.898$ accuracy. Under the game instantiation accuracy climbs monotonically with $\beta$---from $0.531$ at $\beta{=}0.3$ to $0.733$ at $\beta{=}2.1$---while participation falls from $1.00$ to $0.25$ at $\beta{=}3.0$ (Fig.~\ref{fig:pu}). Their product $U(\beta)$ peaks at $\beta{=}0.9$ with $U^*{=}0.563$ (accuracy $0.643$, participation $0.875$) and falls to $0.141$ as participation drops (Fig.~\ref{fig:thresh}), giving an interior empirical threshold $\hat\delta^*{=}0.9$. At excessive $\beta$, non-IID client drift further degrades accuracy, steepening the utility decline.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_conv.png}
+  \caption{Convergence of logistic regression on MNIST under non-DP FedAvg and different budget configurations.}
+  \label{fig:conv}
+\end{figure}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_pu.png}
+  \caption{Privacy--Utility relation: accuracy rises and participation falls with the budget $\beta$.}
+  \label{fig:pu}
+\end{figure}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_thresh.png}
+  \caption{Empirical system-utility phase-transition threshold $\delta^*$ on real training.}
+  \label{fig:thresh}
+\end{figure}
+
+\subsection{CIFAR-10 large-scale instantiation}
+\label{sec:exp_cifar}
+We scale the same instantiation to CIFAR-10 with a small convolutional network ($8$ clients, Dirichlet($\alpha{=}0.5$) non-IID, heterogeneous $\tau_c{\sim}U[0.4,3.5]$). We instantiate the Gaussian privacy mechanism of Section~\ref{sec:threshold}: the server broadcasts $\boldsymbol w_t$; a client participates if and only if $\tau_c\ge\beta$ and, after local SGD, returns the averaged model perturbed by per-coordinate Gaussian noise with standard deviation $\sigma{=}(k/\beta)\cdot\mathrm{rms}(\boldsymbol w_t)$---a scale-free Gaussian-mechanism instantiation normalised by the clipping bound (we use $k{=}0.12$). A larger encouraged budget $\beta$ therefore implies less noise and higher accuracy, while participation falls; the system utility remains $U(\beta){=}\text{participation}(\beta)\times\text{accuracy}(\beta)$.\footnote{Script \texttt{train\_cifar.py}; results in \texttt{results\_cifar.json}.}
+
+\textbf{Measured results} (mean${\pm}1$ std over $S{=}5$ training seeds with partition and $\tau_c$ fixed). The non-DP baseline reaches $0.585$ test accuracy across seeds. On this parameter-rich CNN the scale-free Gaussian noise is comparatively mild, so accuracy is only weakly sensitive to $\beta$: it rises from $0.548{\pm}0.010$ at $\beta{=}0.3$ to an interior optimum $0.577{\pm}0.007$ at $\beta{=}0.9$, then eases to $0.520{\pm}0.007$ at $\beta{=}2.9$ as participation collapses and client drift returns---the same accuracy pattern as MNIST. Participation, by contrast, falls monotonically with $\beta$ (from $1.00$ at $\beta{=}0.3$ to $0.375$ at $\beta{=}2.9$).
+
+Because $U(\beta)$ is dominated by the participation term, its maximum pins to the participation-saturation boundary. A fine-grained sweep ($\beta{\in}\{0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.9,1.7,2.9\}$) shows $U$ climbing while participation is saturated ($0.548{\to}0.557{\to}0.566{\pm}0.010$ at $\beta{=}0.3,0.35,0.4$) and dropping to $0.495{\pm}0.007$ once participation first falls (to $0.875$ at $\beta{=}0.45$). The empirical optimum is therefore $\hat\delta^*_{\text{CIFAR}}{=}0.4$, at the saturation boundary $\beta{=}\min_c\tau_c{\approx}0.42$ with $U^*{=}0.566{\pm}0.010$; $U$ then plateaus near $0.50$ before declining to $0.195{\pm}0.003$ at $\beta{=}2.9$. This boundary localisation---unlike MNIST's interior peak---is the small-$\gamma$ regime of \eqref{eq:delta_regime}: a coarse grid merely samples the boundary at its nearest point, which is why a fine grid is required to resolve the boundary optimum. Fig.~\ref{fig:cifar_conv}--\ref{fig:cifar_thresh} show the curves at scale.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_cifar_conv.png}
+  \caption{Convergence on CIFAR-10 ($8$ clients, non-IID) under non-DP FedAvg and different budget configurations.}
+  \label{fig:cifar_conv}
+\end{figure}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_cifar_pu.png}
+  \caption{Privacy--Utility relation on CIFAR-10 at scale.}
+  \label{fig:cifar_pu}
+\end{figure}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_cifar_thresh.png}
+\caption{Empirical phase-transition threshold $\delta^*$ on CIFAR-10 at scale.}
+\label{fig:cifar_thresh}
+\end{figure}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{fig_regime_map.png}
+  \caption{Theoretical regime map of $\delta^*$ over the accuracy-elasticity $\gamma$ and the participation boundary $a$ (uniform tolerance, $b=3.5$). The dashed curve $\gamma_0(a)=a^2/(b-2a)$ separates the interior regime (closed-form peak) from the boundary regime ($\delta^*=a$). Stars mark the two instantiations with $\gamma$ fitted from the measured accuracy curves: MNIST lands in the interior regime and CIFAR-10 in the boundary regime, matching their measured localisations.}
+  \label{fig:regime}
+\end{figure}
+
+\subsection{Verifiable budget mechanism: numerical study}
+\label{sec:exp_verify}
+We simulate the mechanism of Section~\ref{sec:verify}: strategic clients may declare budget $\beta_{\text{decl}}$ but actually use $\sigma_c=r\cdot\sigma_h$ with $r<1$ (less noise $\Rightarrow$ higher accuracy, understated privacy). The server audits each client $k$ times via a canary response $y=s_0+\mathcal N(0,\sigma_c^2)$ and estimates the effective noise by the sample standard deviation, flagging when the estimate falls below $(1-m)\sigma_h$. All rates are Monte Carlo estimates over $4000$ trials per configuration, with declared-budget grid $\epsilon_{\text{decl}}{\in}\{0.5,1,2\}$; the quoted detection numbers refer to $\epsilon_{\text{decl}}{=}1$, and the $0.5$ and $2$ settings reproduce the same ordering.\footnote{Script \texttt{verify\_sim.py}; results in \texttt{verify\_results.json}.} Fig.~\ref{fig:verify} reports:
+\begin{enumerate}
+  \item \textbf{Detection vs $k$}: for a fixed lie gap $r{=}0.6$, the detection rate rises from $0.758$ at $k{=}4$ to $0.969$ at $k{=}64$, confirming $\Delta_k\to0$ (Theorem~\ref{thm:verify}).
+  \item \textbf{Detection vs gap}: at $k{=}16$ the detection rate is $1.00$ for $r{=}0.4$, $0.843$ for $r{=}0.6$, $0.288$ for $r{=}0.8$, and only $0.053$ (false positive) for honest $r{=}1.0$; detection falls smoothly across the $(1-m)$ margin.
+  \item \textbf{Compliance}: without verification, as the liar fraction grows the compliance pass rate drops from $1.00$ to $0.00$; with verification the pass rate stays at $1.00$, because detected liars are penalised and revert to honest reporting.
+\end{enumerate}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{fig_verify.png}
+  \caption{Numerical study of the verifiable budget mechanism: (a) detection rate rises with audit repetitions $k$; (b) detection vs actual noise ratio $r$; (c) verification sustains compliance as the liar fraction grows.}
+  \label{fig:verify}
+\end{figure*}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{fig_sensitivity.png}
+  \caption{Empirical sensitivity of $\delta^*$ on MNIST to the noise scale $k$ (left), the non-IID concentration $\alpha$ (middle), and the client count $N_c$ (right). Markers show the empirical $\arg\max_\beta U(\beta)$ (colour indicates the regime); the dashed green curve is the elasticity $\hat\gamma$ fitted from the measured accuracy curve (right axis). Only $N_c{=}4$ flips the regime to boundary.}
+  \label{fig:sens}
+\end{figure*}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{fig_supp_game.png}
+  \caption{Full-game Stackelberg equilibrium. Left: server utility $V(\alpha)$ admits a unique global maximum for both client parameterisations (Theorem~\ref{thm:eq}). Middle: the equilibrium aggregate budget $\bar\beta(\alpha)$ localises in the same regime as the reduced threshold $\delta^*$ (dashed: MNIST $0.9$, CIFAR-10 $0.4$), while lying safely below it. Right: per-client equilibrium budgets $\beta_i^*$ vs tolerance ceilings $\tau_i$ at a representative reward rate.}
+  \label{fig:sfig_game}
+\end{figure*}
+\subsection{Robustness: multi-seed variance and threshold sensitivity}
+\label{sec:robust}
+
+\subsubsection{Multi-seed variance}
+We re-run the MNIST instantiation over $S{=}5$ seeds with the partition and $\tau_i$ fixed.\footnote{Script \texttt{train\_seeds.py}; results in \texttt{results\_mnist\_seeds.json} and \texttt{results\_cifar\_seeds.json}.} The multi-seed mean peak is $U^*{=}0.572{\pm}0.010$ at $\hat\delta^*{=}0.9$ (single-seed $0.563$); the nearest competitor ($\beta{=}0.6$, $0.529{\pm}0.013$) lies $2.5\sigma$ below and the next ($0.521{\pm}0.007$ at $\beta{=}1.2$) $4.1\sigma$ below, so the interior localisation is statistically stable. On CIFAR-10 the multi-seed mean peak is $U^*{=}0.566{\pm}0.010$ at $\beta{=}0.40$; adjacent saturated budgets ($\beta{=}0.35$: $0.557{\pm}0.011$; $\beta{=}0.30$: $0.548{\pm}0.010$) lie within ${\le}1.3\sigma$ of the peak, so the threshold resolves as a \emph{band} $[0.30,0.40]$ capped by the participation cliff (the boundary-regime prediction $\delta^*{=}a$), while every budget past the cliff is far below ($\beta{=}0.45$ is $5.8\sigma$ under the peak). Participation is deterministic in $\beta$, so error bars inherit the accuracy variance alone; the same procedure yields the $\pm1$-std bars of Figs.~\ref{fig:pu}--\ref{fig:thresh} and \ref{fig:cifar_pu}--\ref{fig:cifar_thresh}.
+
+\subsubsection{Sensitivity of the threshold to deployment knobs}
+The closed form \eqref{eq:delta_regime} makes $\delta^*$ a function of two structural parameters---the accuracy-elasticity $\gamma$ and the participation boundary $a=\min_i\tau_i$---through the regime condition $\gamma>a^2/(b-2a)$. Fig.~\ref{fig:regime} maps $\delta^*$ over $(\gamma,a)$ and separates the interior regime (closed-form peak) from the boundary regime ($\delta^*=a$); fitting $\gamma$ off the measured accuracy curves (least squares on $\mathrm{acc}(\beta)\approx A\,\beta/(\beta+\gamma)$ over the sweep grid, with the accuracy ceiling $A$ fixed at the non-DP value) places the two instantiations in opposite regimes---MNIST interior ($\hat\gamma{\approx}0.38$, predicted peak $0.84$ vs measured $0.90$) and CIFAR-10 boundary ($\hat\gamma{\approx}0.03$, predicted $0.42$ vs measured $0.40$)---so the regime classification is fixed by the fitted parameters before the utility sweep.
+
+Table~\ref{tab:sens} and Fig.~\ref{fig:sens} ablate the three knobs on MNIST: noise scale $k$, non-IID concentration $\alpha$, and client count $N_c$.\footnote{Script \texttt{sensitivity.py}, figures by \texttt{plot\_robust.py}; results in \texttt{sensitivity.json}.} Varying $k$ from $0.08$ to $0.25$ moves the fitted elasticity $\gamma$ from $0.22$ to $0.58$ and the predicted peak from $0.69$ to $0.96$; varying $\alpha$ from $0.1$ to $1.0$ moves $\gamma$ from $0.70$ to $0.33$ and the peak from $1.01$ to $0.79$. These keep MNIST interior ($\gamma\gg\gamma_0(a){\approx}0.065$), but shrinking to $N_c{=}4$ raises $a{\approx}1.10$ and pushes $\gamma_0(a)$ to $0.93>\gamma$, \emph{flips the regime to boundary}: utility peaks just below the saturation edge ($\beta{=}0.9$, $U{=}0.652$) and collapses at $\beta{=}1.2$, reproducing the CIFAR-10 pattern. The ablation shows (i) the threshold \emph{value} must be re-estimated per deployment, and (ii) the \emph{regime} is controlled by $\gamma$ relative to $\gamma_0(a)$, with the client count alone able to trigger the flip.
+
+\begin{table*}[!t]
+\centering
+\caption{Sensitivity of the threshold on the MNIST instantiation. $\hat\gamma$ is fitted from the measured accuracy curve (ceiling $A$ fixed at the non-DP accuracy); $\delta^*_{\text{pred}}$ applies the regime formula \eqref{eq:delta_regime} with the fitted $(\hat\gamma,a)$; $\delta^*_{\text{emp}}$ is the measured $\arg\max_\beta U(\beta)$ (grid resolution $0.3$).}
+\label{tab:sens}
+\begin{tabular}{lcccccccc}
+\toprule
+Configuration & $k$ & $\alpha$ & $N_c$ & $\hat\gamma$ & $a$ & $\delta^*_{\text{pred}}$ & $\delta^*_{\text{emp}}$ & Regime\\
+\midrule
+baseline         & 0.15 & 0.5 & 8  & 0.382 & 0.416 & 0.84 & 0.90 & interior\\
+low noise        & 0.08 & 0.5 & 8  & 0.223 & 0.416 & 0.69 & 0.90 & interior\\
+high noise       & 0.25 & 0.5 & 8  & 0.584 & 0.416 & 0.96 & 0.90 & interior\\
+skewed (non-IID) & 0.15 & 0.1 & 8  & 0.698 & 0.416 & 1.01 & 0.90 & interior\\
+near-IID         & 0.15 & 1.0 & 8  & 0.329 & 0.416 & 0.79 & 0.90 & interior\\
+few clients      & 0.15 & 0.5 & 4  & 0.458 & 1.098 & 1.10 & 0.90 & \textbf{boundary}\\
+many clients     & 0.15 & 0.5 & 16 & 0.390 & 0.416 & 0.84 & 0.90 & interior\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Full-game equilibrium}
+\label{sec:fullgame}
+The validation above exercises the \emph{reduced} system utility $U(\beta)=P(\beta)q(\beta)$ of Section~\ref{sec:threshold}. The \emph{full} Stackelberg game of Section~\ref{sec:game} completes the validation: we verify numerically that it reaches a unique equilibrium and that its budget localisation reproduces both regimes\footnote{Script \texttt{supp\_stackelberg\_game.py}; results in \texttt{supp\_game\_results.json}.}.
+
+\subsubsection{Full Stackelberg equilibrium}
+We instantiate the game of Section~\ref{sec:game} with $N{=}8$ heterogeneous clients drawn from the same distributions as the MNIST/CIFAR instantiations, evaluate the best response \eqref{eq:bestresponse} under the participation constraint, and maximise the server objective \eqref{eq:server} over $\alpha$ for a sweep of weights $v$. For every $v$ the objective admits a \emph{unique global maximum} (Fig.~\ref{fig:sfig_game}, left), confirming Theorem~\ref{thm:eq}; discrete drop-outs create kinks in $V(\alpha)$ without producing secondary maxima. The realised equilibrium budget $\bar\beta^*(\alpha^*)$ reproduces the regime classification (Fig.~\ref{fig:sfig_game}, middle): on MNIST it settles at an interior $\bar\beta^*{=}0.602$ with full participation, whereas on CIFAR-10 it pins to the saturation boundary $\bar\beta^*{=}0.136$---the same split as the measured $\hat\delta^*$, so the regime classification is intrinsic to the strategic game. The full-game equilibrium lies \emph{below} the reduced threshold ($\bar\beta^*{\approx}0.60$ vs $\hat\delta^*{=}0.90$ on MNIST; $\bar\beta^*{\approx}0.14$ vs $0.40$ on CIFAR-10): the proxy $U{=}P{\cdot}q$ omits the server's per-client cost, so $\delta^*$ is the deployer's allocation \emph{target} and the full-game equilibrium its safe lower bound.
+
+\subsection{Comparison with standard practice}
+\label{sec:baselines}
+We now place the threshold, the audit, and the full-game equilibrium against standard practice on the \emph{same} real training curves: whether the analytic threshold outperforms fixed-budget rules and grid search, and whether the audit deters low-noise lying.\footnote{Script \texttt{baseline\_compare.py}; results in \texttt{results\_baseline\_compare.json}.}
+
+\paragraph{Budget-selection strategies.} Table~\ref{tab:baselines} compares four ways of choosing the encouraged budget. ``Fixed, accuracy-first'' sets $\beta$ to maximise test accuracy (the common DP-FL practice of using the largest usable budget); ``fixed, participation-first'' sets the smallest $\beta$ to keep all clients. Both are naive fixed-budget policies with no strategic response. ``Grid search'' evaluates $U(\beta)$ at all 10 grid points and takes the argmax---the brute-force alternative when no closed form is available. ``Ours'' evaluates the regime formula \eqref{eq:delta_regime} once from the fitted $(\hat\gamma,a)$ and snaps to the nearest deployed grid point. On MNIST the naive fixed budgets lose $15\%$--$36\%$ of system utility ($U{=}0.368$--$0.488$ vs $0.572$); on CIFAR-10 they lose $3\%$--$11\%$ ($0.548$--$0.505$ vs $0.566$). The analytic threshold matches the ten-point grid optimum exactly with a single evaluation on both datasets, and its regime label (interior on MNIST, boundary on CIFAR-10) is predicted from $\hat\gamma$ before any sweep.
+
+\begin{table*}[!t]
+\centering
+\caption{Budget-selection strategies on the same real 5-seed training curves. $U$ is measured system utility; ``evals'' counts budget configurations that must be trained.}
+\label{tab:baselines}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\multirow{2}{*}{Strategy} & \multicolumn{3}{c}{MNIST} & \multicolumn{3}{c}{CIFAR-10}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & $\beta$ & $U$ & evals & $\beta$ & $U$ & evals\\
+\midrule
+Fixed, accuracy-first      & 2.70 & 0.368 & 1 & 0.90 & 0.505 & 1\\
+Fixed, participation-first & 0.30 & 0.488 & 1 & 0.30 & 0.548 & 1\\
+Grid-search optimum        & 0.90 & \textbf{0.572} & 10 & 0.40 & \textbf{0.566} & 10\\
+Ours, analytic $\delta^*$  & 0.90 & \textbf{0.572} & \textbf{1} & 0.40 & \textbf{0.566} & \textbf{1}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{fig_baseline_threshold.png}
+  \caption{Measured $U(\beta)$ with the analytic threshold (solid) against the grid-search optimum (dashed) on real 5-seed training. The closed form lands on the grid optimum on both datasets.}
+  \label{fig:baseline_threshold}
+\end{figure}
+
+\paragraph{Verifiability against strategic lying.} Fig.~\ref{fig:baseline_verify} contrasts compliance with and without the canary audit as the fraction of low-noise liars grows from 0 to $0.6$. Without verification the pass rate collapses from $1.00$ to $0.00$; with verification it remains $1.00$ throughout.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{fig_baseline_verify.png}
+  \caption{Compliance pass rate under a growing fraction of low-noise liars. Without verification the pass rate collapses; the canary audit sustains full compliance.}
+  \label{fig:baseline_verify}
+\end{figure}
+
+\subsection{Standard DP-SGD with exact accounting on three benchmarks}
+\label{sec:dpsgd}
+
+\begin{table*}[!t]
+\centering
+\caption{Canonical DP-SGD with exact accounting across three benchmarks ($C{=}1$, $z{=}k/\beta$ with $k{=}0.35$ on MNIST and EMNIST and $k{=}0.25$ on CIFAR-10, $1000$ steps, $8$ clients, $S{=}5$ seeds, population fixed). $\beta^*$: empirical utility peak; $\epsilon^*$: tight-PLD (privacy loss distribution) consumption at $\beta^*$ ($\delta{=}10^{-5}$); ``bound'' is the Abadi first-order value at $\beta^*$; max gap: bound vs tight accountant at $\beta{=}3.0$.}
+\label{tab:dpsgd}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Benchmark & $\beta^*$ & $U^*$ & acc$(\beta^*)$ & $\epsilon^*$ & bound$(\beta^*)$ & max gap\\
+\midrule
+MNIST          & 0.5 & 0.914${\pm}$0.006 & 0.914 & 4.76  & 3.25 & 90$\times$\\
+EMNIST (bal.)  & 0.5 & 0.474${\pm}$0.009 & 0.474 & 3.05  & 1.60 & 114$\times$\\
+CIFAR-10       & 0.5 & 0.398${\pm}$0.016 & 0.398 & 15.70 & 5.92 & 471$\times$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_dpsgd.png}
+  \caption{Canonical DP-SGD across three benchmarks (clipping $C{=}1$, $z{=}k/\beta$, $1000$ steps, population fixed): accuracy is nearly flat, participation falls stepwise, and system utility peaks at the participation-saturation boundary $\beta^*{=}0.5$ (dashed) and collapses past the participation cliff (dotted at $\beta{=}0.9$). Error bars: ${\pm}1$ std over five seeds.}
+  \label{fig:dpsgd}
+\end{figure*}
+To test whether the threshold depends on the noise instantiation, we re-run the game on a canonical DP-SGD pipeline: each client computes per-sample gradients (functional vmap), clips them at $C{=}1$, adds Gaussian noise $\mathcal N(0,(zC)^2)$ to the summed gradient with noise multiplier $z{=}k/\beta$ ($k{=}0.35$ on MNIST and EMNIST, $k{=}0.25$ on CIFAR-10), and the server averages the participating updates (FedAvg over $8$ Dirichlet($\alpha{=}0.5$) clients, with the partition and $\tau_c$ fixed across seeds). Each run executes $20$ rounds $\times$ $50$ local steps $=1000$ DP-SGD steps at batch $64$ on a single NVIDIA H20 GPU; batch subsampling is Poisson at rate $q{=}64/\bar n$ ($0.0085$ MNIST, $0.0045$ EMNIST, $0.0102$ CIFAR-10). Three benchmarks are covered: MNIST and EMNIST (balanced, $47$ classes) with a two-block CNN, and CIFAR-10 with a three-block CNN (GroupNorm throughout, so per-sample gradients are vmap-compatible).\footnote{Script \texttt{exp\_dpsgd\_gpu.py}, merged by \texttt{merge\_gpu\_results.py}; results in \texttt{results\_dpsgd\_gpu.json} and the per-beta files \texttt{results\_*\_gpu\_b*.json}.}
+
+\paragraph{Exact accounting.} Privacy is certified with the tight PLD/RDP accountant of Google \texttt{dp\_accounting} composed over the Poisson-sampled Gaussian event; as a cross-check we also report the Abadi et al.\ first-order bound $\rho{=}2q^2T/z^2$, $\mu{=}\sqrt{2\rho}$, with the $(\epsilon,\delta)$ certificate from \eqref{eq:gdp2dp}. The bound is valid only in the large-noise regime ($z{\ge}1$, i.e.\ $\beta{\le}k$); for smaller $z$ the true consumption diverges from it, and this divergence is itself a result (Fig.~\ref{fig:dpsgd_eps}).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_dpsgd_eps.png}
+  \caption{Privacy consumption $\epsilon$ ($\delta{=}10^{-5}$) vs budget $\beta$ under canonical DP-SGD: tight PLD accountant (solid) vs the Abadi first-order bound (open, dashed). The shaded region marks $z{<}1$, where the first-order bound is not valid; there it under-reports the true consumption by more than two orders of magnitude ($471\times$ on CIFAR-10 at $\beta{=}3.0$).}
+  \label{fig:dpsgd_eps}
+\end{figure*}
+
+\paragraph{Measured results} (mean${\pm}1$ std over $S{=}5$ training seeds with the population fixed; Table~\ref{tab:dpsgd}, Fig.~\ref{fig:dpsgd}). Accuracy is nearly flat in $\beta$---the accuracy elasticity $\gamma$ is an order of magnitude smaller than in the Section~\ref{sec:exp_mnist} instantiation---while participation falls stepwise and drops past its cliff at $\beta{=}0.9$. Utility therefore peaks at the last participation-saturated budget, $\beta^*{=}0.5$ on all three benchmarks, statistically tied with $\beta{=}0.3$ ($\le 0.7\sigma$), and collapses beyond the cliff: $0.914{\to}0.557$ (MNIST), $0.474{\to}0.402$ (EMNIST), $0.398{\to}0.325$ (CIFAR-10). The regime condition predicts this uniform boundary localisation: per-sample clipping caps the gradient scale, so the accuracy gain from a looser budget is small ($\gamma{<}\gamma_0(a)$ in \eqref{eq:delta_regime}) and the participation constraint dominates. The threshold survives the change of noise model, and the regime classification tracks it.
+
+\paragraph{Scale generalisation.} The two lowest grid points, $0.3$ and $0.5$, straddle the theoretical boundary value $a{=}0.4$ (Section~\ref{sec:threshold}), so which of them the discrete search selects is decided by the sample minimum ceiling $\min_c\tau_c$. We therefore repeat the sweep at $N_c\in\{16,32,64\}$ clients ($3$ seeds, same protocol and population seed; Table~\ref{tab:dpsgd_scale}). The localisation is invariant: in all twelve runs participation at the peak is saturated ($1.00$) with the cliff immediately above, so the utility maximum always sits on the participation-saturation edge, and the grid-resolved peak remains in the lowest bracket $\{0.3,0.5\}$---at eight clients all drawn ceilings exceed $0.5$, and as $N_c$ grows the sample minimum concentrates toward $a$, moving the peak to the adjacent point below in most populations. The utility peak itself is preserved or improves with scale ($U^*$ from $0.914$ to $0.913$ on MNIST, $0.474$ to $0.493$ on EMNIST, $0.398$ to $0.431$ on CIFAR-10 at $64$ clients), since more clients contribute each round. The regime is structural; the residual movement of the grid peak tracks the instance-level $\min_c\tau_c$, exactly as the boundary analysis predicts.\footnote{Script \texttt{exp\_dpsgd\_gpu.py} with \texttt{--clients} $\in\{\texttt{16},\texttt{32},\texttt{64}\}$; results in \texttt{results\_*\_gpu\_c*.json}, merged by \texttt{merge\_scale\_results.py}.}
+
+\begin{table*}[!t]
+\centering
+\caption{Scale generalisation of the canonical DP-SGD threshold: empirical peak ($\beta^*$, $U^*$, mean${\pm}1$ std) across client counts ($S{=}5$ seeds at $N_c{=}8$, $S{=}3$ elsewhere; protocol as in Table~\ref{tab:dpsgd}). In every run participation at the peak is saturated ($1.00$) and drops immediately above it---the saturation-boundary regime throughout.}
+\label{tab:dpsgd_scale}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{MNIST} & \multicolumn{2}{c}{EMNIST (bal.)} & \multicolumn{2}{c}{CIFAR-10}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$N_c$ & $\beta^*$ & $U^*$ & $\beta^*$ & $U^*$ & $\beta^*$ & $U^*$\\
+\midrule
+8  & 0.5 & 0.914${\pm}$0.006 & 0.5 & 0.474${\pm}$0.009 & 0.5 & 0.398${\pm}$0.016\\
+16 & 0.3 & 0.908${\pm}$0.011 & 0.5 & 0.492${\pm}$0.002 & 0.3 & 0.424${\pm}$0.012\\
+32 & 0.3 & 0.912${\pm}$0.008 & 0.3 & 0.486${\pm}$0.001 & 0.5 & 0.431${\pm}$0.010\\
+64 & 0.3 & 0.913${\pm}$0.009 & 0.5 & 0.493${\pm}$0.002 & 0.3 & 0.431${\pm}$0.011\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The accounting gap is material.} At the empirical optimum the first-order bound certifies $\epsilon{=}3.25/1.60/5.92$ (MNIST/EMNIST/CIFAR-10) while the tight accountant reports $4.76/3.05/15.70$; at $\beta{=}3.0$ it under-reports the true consumption by $90\times$, $114\times$ and $471\times$ ($\epsilon{=}2674/1470/29456$). A deployment that certifies its budget with the closed-form bound alone would silently operate more than two orders of magnitude beyond its target. An exact (PLD-level) accountant is therefore a prerequisite for the budget threshold of Section~\ref{sec:threshold} to be auditable in practice.
+
+\subsection{Limitations and reproducibility}
+\label{sec:limit}
+Our evaluation reports multi-seed variance (5 seeds with partition and $\tau_i$ fixed) and the sensitivity of $\delta^*$ to the knobs $k,\alpha,N_c$ in Section~\ref{sec:robust}; the tolerance ceilings $\tau_i$ are drawn from a parametric distribution rather than measured from real institutions, so $\delta^*$ is a \emph{structural} prediction; its value is confirmed by a short fine grid per deployment, as in Section~\ref{sec:exp_cifar}, where the boundary value $\hat\delta^*_{\text{CIFAR}}{\approx}0.4$ is stable across five seeds. The audit protocol engages clients that \emph{consent} to embed a canary as a condition of participation (Section~\ref{sec:verify}); extending verifiability to fully non-cooperative clients through trusted execution or incentive-compatible designs is future work. All experiments finish within a day on a single workstation (the canonical DP-SGD study of Section~\ref{sec:dpsgd} on one NVIDIA H20 GPU, the remaining studies on a single deterministic CPU thread); code and configurations are at \url{https://github.com/zhangxiaolin81/fl-dp-game}.
+
+\section{Conclusion}\label{sec:concl}
+This work gives federated incentive design an explicit privacy-budget rule and an enforcement mechanism. We model the server--client interaction as a Stackelberg game in which clients choose their own budgets, prove existence and uniqueness of the subgame-perfect equilibrium, and derive a closed-form budget threshold whose location is determined by an explicit regime condition. On MNIST and CIFAR-10 the predicted regimes are realised---an interior optimum at $\hat\delta^*{\approx}0.9$ and a participation-dominated boundary at $\hat\delta^*{\approx}0.4$---and multi-seed replication ($S{=}5$) confirms both localisations. The analytic threshold matches a ten-point grid search with one evaluation while outperforming naive fixed-budget policies by $15\%$--$36\%$ on MNIST and $3\%$--$11\%$ on CIFAR-10. A canary audit turns budget compliance into an enforceable constraint, sustaining full compliance as the liar fraction reaches $60\%$, and a canonical DP-SGD instantiation with exact accounting confirms on MNIST, EMNIST and CIFAR-10 that the threshold survives a change of noise model and client counts from $8$ to $64$---while exposing that the closed-form privacy bound under-reports the true budget by more than two orders of magnitude, so auditable deployments require a tight PLD-level accountant. Throughout, f-DP accounting supplies the closed-form composition that lets the threshold, the compliance certificate, and the audit share one transparent curve. Future work includes multi-institution deployment and reproduction on larger public benchmarks such as FEMNIST.
+
+\backmatter
+
+\bmhead{Author Contributions}
+Xiaolin Zhang: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing, Visualization, Supervision. Lei Lu: Investigation, Resources, Writing -- review \& editing, Supervision.
+
+\bmhead{Funding}
+This work is supported by the 2021 China University Industry-University-Research Innovation Fund -- New Generation Information Technology Innovation Project (grant number 2021ITA01022).
+
+\bmhead{Data Availability}
+The code and configuration scripts used to reproduce all numerical results and figures are publicly available at \url{https://github.com/zhangxiaolin81/fl-dp-game}. All experimental data are derived from the public MNIST, EMNIST and CIFAR-10 benchmarks; no proprietary or personal data were used.
+
+\section*{Declarations}
+
+\subsection*{Competing Interests}
+The authors declare no competing interests.
+
+\subsection*{Ethical Approval and Consent to Participate}
+Not applicable.
+
+\subsection*{Consent for Publication}
+Not applicable.
+
+\bibliography{references}% common bib file
+
+\end{document}

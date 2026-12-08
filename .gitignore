@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.png
+*.log
+*.aux
+*.blg
+*.out
+*.bbl
+
+# 实验数据由 torchvision 下载，体积大且可重建，不入库
+data/
+data_cifar/
+*.tar.gz
+
+# 平台回传的原始训练日志（保留在本地/归档，不入库）
+results/mnist_gpu/
+logs/
+
+# 规模扫描的平台工作目录（正式数据已并入 results/）
+hpc/results_gpu_scale/
+
+# TeX 编译中间产物
+Orcidlogo-eps-converted-to.pdf
+paper/*.pdf
+paper/*.synctex.gz
+
+# paper/ 中的插图需要随 LaTeX 源码一并提交（否则无法独立编译）
+!paper/*.png
+
+# 内部工作台账（审稿/论证矩阵），不属于公开复现包
+paper-workspace/

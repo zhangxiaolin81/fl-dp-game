@@ -1,0 +1,356 @@
+{
+  "setting": {
+    "dataset": "mnist",
+    "clients": 32,
+    "dirichlet_alpha": 0.5,
+    "rounds": 20,
+    "local_steps_per_round": 50,
+    "batch": 64,
+    "lr": 0.05,
+    "clip_norm_C": 1.0,
+    "noise_map_k": 0.35,
+    "target_delta": 1e-05,
+    "seeds": 3,
+    "pop_seed": 0,
+    "device": "NVIDIA H20",
+    "mechanism": "canonical DP-SGD: per-sample clipping (torch.func vmap) + Gaussian noise z=k/beta + FedAvg over Dirichlet non-IID clients; fixed client population (partition & tau_i identical across seeds); privacy accounting via Opacus RDP accountant (Abadi-bound cross-check)"
+  },
+  "tolerances_note": "tau_c ~ U[0.4, 3.5], participation iff tau_c >= beta",
+  "rows": [
+    {
+      "beta": 0.3,
+      "acc_mean": 0.9116666666666666,
+      "acc_std": 0.0075896127847356444,
+      "participation": 1.0,
+      "U_mean": 0.9116666666666666,
+      "U_std": 0.0075896127847356444,
+      "per_seed": [
+        {
+          "beta": 0.3,
+          "seed": 1,
+          "accuracy": 0.9132,
+          "participation": 1.0,
+          "U": 0.9132,
+          "eps_1e_5": 5.841,
+          "eps_abadi_bound_1e_5": 9.088,
+          "rho_abadi_bound": 1.711961,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 0.3,
+          "seed": 2,
+          "accuracy": 0.9017,
+          "participation": 1.0,
+          "U": 0.9017,
+          "eps_1e_5": 5.841,
+          "eps_abadi_bound_1e_5": 9.088,
+          "rho_abadi_bound": 1.711961,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 0.3,
+          "seed": 3,
+          "accuracy": 0.9201,
+          "participation": 1.0,
+          "U": 0.9201,
+          "eps_1e_5": 5.841,
+          "eps_abadi_bound_1e_5": 9.088,
+          "rho_abadi_bound": 1.711961,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 5.841,
+      "eps_abadi_bound_1e_5": 9.088,
+      "rho_abadi_bound": 1.711961,
+      "accountant": "dp-accounting-tight-pld"
+    },
+    {
+      "beta": 0.5,
+      "acc_mean": 0.9112333333333332,
+      "acc_std": 0.007176969338717329,
+      "participation": 0.9375,
+      "U_mean": 0.8542666666666667,
+      "U_std": 0.0067277204328228465,
+      "per_seed": [
+        {
+          "beta": 0.5,
+          "seed": 1,
+          "accuracy": 0.9122,
+          "participation": 0.9375,
+          "U": 0.8552,
+          "eps_1e_5": 17.61,
+          "eps_abadi_bound_1e_5": 17.283,
+          "rho_abadi_bound": 4.755447,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 0.5,
+          "seed": 2,
+          "accuracy": 0.902,
+          "participation": 0.9375,
+          "U": 0.8456,
+          "eps_1e_5": 17.61,
+          "eps_abadi_bound_1e_5": 17.283,
+          "rho_abadi_bound": 4.755447,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 0.5,
+          "seed": 3,
+          "accuracy": 0.9195,
+          "participation": 0.9375,
+          "U": 0.862,
+          "eps_1e_5": 17.61,
+          "eps_abadi_bound_1e_5": 17.283,
+          "rho_abadi_bound": 4.755447,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 17.61,
+      "eps_abadi_bound_1e_5": 17.283,
+      "rho_abadi_bound": 4.755447,
+      "accountant": "dp-accounting-tight-pld"
+    },
+    {
+      "beta": 0.9,
+      "acc_mean": 0.8964333333333334,
+      "acc_std": 0.007759009100537409,
+      "participation": 0.75,
+      "U_mean": 0.6723333333333334,
+      "U_std": 0.005839139967114631,
+      "per_seed": [
+        {
+          "beta": 0.9,
+          "seed": 1,
+          "accuracy": 0.8967,
+          "participation": 0.75,
+          "U": 0.6725,
+          "eps_1e_5": 111.4,
+          "eps_abadi_bound_1e_5": 38.343,
+          "rho_abadi_bound": 15.407647,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 0.9,
+          "seed": 2,
+          "accuracy": 0.8868,
+          "participation": 0.75,
+          "U": 0.6651,
+          "eps_1e_5": 111.4,
+          "eps_abadi_bound_1e_5": 38.343,
+          "rho_abadi_bound": 15.407647,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 0.9,
+          "seed": 3,
+          "accuracy": 0.9058,
+          "participation": 0.75,
+          "U": 0.6794,
+          "eps_1e_5": 111.4,
+          "eps_abadi_bound_1e_5": 38.343,
+          "rho_abadi_bound": 15.407647,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 111.4,
+      "eps_abadi_bound_1e_5": 38.343,
+      "rho_abadi_bound": 15.407647,
+      "accountant": "dp-accounting-tight-pld"
+    },
+    {
+      "beta": 1.2,
+      "acc_mean": 0.8862333333333333,
+      "acc_std": 0.007437442810237637,
+      "participation": 0.7188,
+      "U_mean": 0.6369999999999999,
+      "U_std": 0.005352258090438714,
+      "per_seed": [
+        {
+          "beta": 1.2,
+          "seed": 1,
+          "accuracy": 0.8867,
+          "participation": 0.7188,
+          "U": 0.6373,
+          "eps_1e_5": 389.97,
+          "eps_abadi_bound_1e_5": 58.17,
+          "rho_abadi_bound": 27.391373,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 1.2,
+          "seed": 2,
+          "accuracy": 0.8769,
+          "participation": 0.7188,
+          "U": 0.6303,
+          "eps_1e_5": 389.97,
+          "eps_abadi_bound_1e_5": 58.17,
+          "rho_abadi_bound": 27.391373,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 1.2,
+          "seed": 3,
+          "accuracy": 0.8951,
+          "participation": 0.7188,
+          "U": 0.6434,
+          "eps_1e_5": 389.97,
+          "eps_abadi_bound_1e_5": 58.17,
+          "rho_abadi_bound": 27.391373,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 389.97,
+      "eps_abadi_bound_1e_5": 58.17,
+      "rho_abadi_bound": 27.391373,
+      "accountant": "dp-accounting-tight-pld"
+    },
+    {
+      "beta": 1.7,
+      "acc_mean": 0.9048333333333333,
+      "acc_std": 0.009350341645570451,
+      "participation": 0.4062,
+      "U_mean": 0.3676,
+      "U_std": 0.0037973675092095177,
+      "per_seed": [
+        {
+          "beta": 1.7,
+          "seed": 1,
+          "accuracy": 0.9046,
+          "participation": 0.4062,
+          "U": 0.3675,
+          "eps_1e_5": 621.69,
+          "eps_abadi_bound_1e_5": 98.855,
+          "rho_abadi_bound": 54.972964,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 1.7,
+          "seed": 2,
+          "accuracy": 0.8935,
+          "participation": 0.4062,
+          "U": 0.363,
+          "eps_1e_5": 621.69,
+          "eps_abadi_bound_1e_5": 98.855,
+          "rho_abadi_bound": 54.972964,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 1.7,
+          "seed": 3,
+          "accuracy": 0.9164,
+          "participation": 0.4062,
+          "U": 0.3723,
+          "eps_1e_5": 621.69,
+          "eps_abadi_bound_1e_5": 98.855,
+          "rho_abadi_bound": 54.972964,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 621.69,
+      "eps_abadi_bound_1e_5": 98.855,
+      "rho_abadi_bound": 54.972964,
+      "accountant": "dp-accounting-tight-pld"
+    },
+    {
+      "beta": 2.1,
+      "acc_mean": 0.8783333333333333,
+      "acc_std": 0.009241332275284876,
+      "participation": 0.2812,
+      "U_mean": 0.24703333333333335,
+      "U_std": 0.002590152290674988,
+      "per_seed": [
+        {
+          "beta": 2.1,
+          "seed": 1,
+          "accuracy": 0.8769,
+          "participation": 0.2812,
+          "U": 0.2466,
+          "eps_1e_5": 1413.351,
+          "eps_abadi_bound_1e_5": 138.264,
+          "rho_abadi_bound": 83.88608,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 2.1,
+          "seed": 2,
+          "accuracy": 0.8678,
+          "participation": 0.2812,
+          "U": 0.2441,
+          "eps_1e_5": 1413.351,
+          "eps_abadi_bound_1e_5": 138.264,
+          "rho_abadi_bound": 83.88608,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 2.1,
+          "seed": 3,
+          "accuracy": 0.8903,
+          "participation": 0.2812,
+          "U": 0.2504,
+          "eps_1e_5": 1413.351,
+          "eps_abadi_bound_1e_5": 138.264,
+          "rho_abadi_bound": 83.88608,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 1413.351,
+      "eps_abadi_bound_1e_5": 138.264,
+      "rho_abadi_bound": 83.88608,
+      "accountant": "dp-accounting-tight-pld"
+    },
+    {
+      "beta": 3.0,
+      "acc_mean": 0.8227666666666668,
+      "acc_std": 0.024124169530899017,
+      "participation": 0.0625,
+      "U_mean": 0.05143333333333333,
+      "U_std": 0.0015107025591499569,
+      "per_seed": [
+        {
+          "beta": 3.0,
+          "seed": 1,
+          "accuracy": 0.8414,
+          "participation": 0.0625,
+          "U": 0.0526,
+          "eps_1e_5": 8644.704,
+          "eps_abadi_bound_1e_5": 249.214,
+          "rho_abadi_bound": 171.196082,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 3.0,
+          "seed": 2,
+          "accuracy": 0.7887,
+          "participation": 0.0625,
+          "U": 0.0493,
+          "eps_1e_5": 8644.704,
+          "eps_abadi_bound_1e_5": 249.214,
+          "rho_abadi_bound": 171.196082,
+          "accountant": "dp-accounting-tight-pld"
+        },
+        {
+          "beta": 3.0,
+          "seed": 3,
+          "accuracy": 0.8382,
+          "participation": 0.0625,
+          "U": 0.0524,
+          "eps_1e_5": 8644.704,
+          "eps_abadi_bound_1e_5": 249.214,
+          "rho_abadi_bound": 171.196082,
+          "accountant": "dp-accounting-tight-pld"
+        }
+      ],
+      "eps_1e_5": 8644.704,
+      "eps_abadi_bound_1e_5": 249.214,
+      "rho_abadi_bound": 171.196082,
+      "accountant": "dp-accounting-tight-pld"
+    }
+  ],
+  "threshold": {
+    "beta_star_empirical": 0.3,
+    "U_star": 0.9117,
+    "U_star_std": 0.0076,
+    "regime": "boundary"
+  }
+}
