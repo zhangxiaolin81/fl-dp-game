@@ -105,7 +105,7 @@ are used.
   saturation edge, and U\* is preserved or improves with scale
   (`results/scale_summary.md`).
 - The closed-form accounting bound under-reports the true privacy consumption
-  by up to two orders of magnitude (471× on CIFAR-10 at β = 3.0); verifiable
+  by more than two orders of magnitude (471× on CIFAR-10 at β = 3.0); verifiable
   deployment therefore requires exact PLD accounting.
 
 ## License
